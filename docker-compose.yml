@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  oracle-xe:
+    build: .
+    container_name: oracle-xe-21c
+    environment:
+      - ORACLE_PWD=Oracle123
+      - ORACLE_CHARACTERSET=AL32UTF8
+    ports:
+      - "1521:1521"  
+      - "5500:5500"   
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo 'SELECT 1 FROM DUAL;' | sqlplus -s sys/Oracle123@localhost/XE as sysdba"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  oracle-data:
